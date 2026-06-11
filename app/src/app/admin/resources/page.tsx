@@ -76,7 +76,7 @@ export default async function AdminResourcesPage() {
                         >
                           <Download size={16} />
                         </a>
-                        <DeleteButton endpoint={`/api/resources/${res.slug}`} />
+                        <DeleteButton endpoint={`/api/resources/${res.slug}`} label={res.title} />
                       </div>
                     </td>
                   </tr>

@@ -73,7 +73,7 @@ export default async function AdminBlogPage() {
                         <Link href={`/admin/blog/${post.slug}/edit`} className="text-gray-400 hover:text-white transition-colors">
                           <Edit size={16} />
                         </Link>
-                        <DeleteButton endpoint={`/api/blog/${post.slug}`} />
+                        <DeleteButton endpoint={`/api/blog/${post.slug}`} label={post.title} />
                       </div>
                     </td>
                   </tr>

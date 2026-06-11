@@ -79,7 +79,7 @@ export default async function AdminPapersPage() {
                         >
                           <Download size={16} />
                         </a>
-                        <DeleteButton endpoint={`/api/papers/${paper.id}`} />
+                        <DeleteButton endpoint={`/api/papers/${paper.id}`} label={paper.title} />
                       </div>
                     </td>
                   </tr>

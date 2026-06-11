@@ -76,7 +76,7 @@ export default async function AdminMockTestsPage() {
                         <Link href={`/admin/mock-tests/${test.slug}/edit`} className="text-gray-400 hover:text-white transition-colors">
                           <Edit size={16} />
                         </Link>
-                        <DeleteButton endpoint={`/api/mock-tests/${test.slug}`} />
+                        <DeleteButton endpoint={`/api/mock-tests/${test.slug}`} label={test.title} />
                       </div>
                     </td>
                   </tr>

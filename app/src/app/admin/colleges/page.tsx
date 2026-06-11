@@ -79,7 +79,7 @@ export default async function AdminCollegesPage() {
                         <Link href={`/admin/colleges/${college.id}/edit`} className="text-gray-400 hover:text-white transition-colors">
                           Edit
                         </Link>
-                        <DeleteButton endpoint={`/api/colleges/${college.slug}`} />
+                        <DeleteButton endpoint={`/api/colleges/${college.slug}`} label={college.name} />
                       </div>
                     </td>
                   </tr>

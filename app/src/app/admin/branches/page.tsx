@@ -68,7 +68,7 @@ export default async function AdminBranchesPage() {
                         <Link href={`/admin/branches/${branch.slug}/edit`} className="text-gray-400 hover:text-white transition-colors">
                           <Edit size={16} />
                         </Link>
-                        <DeleteButton endpoint={`/api/branches/${branch.slug}`} />
+                        <DeleteButton endpoint={`/api/branches/${branch.slug}`} label={branch.name} />
                       </div>
                     </td>
                   </tr>
