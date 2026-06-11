@@ -36,7 +36,7 @@ export function BlogForm({ categories, initialData, mode = "create" }: {
       const method = mode === "create" ? "POST" : "PATCH";
 
       const tagsArray = typeof form.tags === 'string' 
-        ? form.tags.split(",").map(t => t.trim()).filter(Boolean)
+        ? (form.tags as string).split(",").map((t: string) => t.trim()).filter(Boolean)
         : form.tags;
 
       const res = await fetch(url, {
