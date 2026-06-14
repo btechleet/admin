@@ -6,10 +6,15 @@ import { DeleteButton } from "@/components/admin/delete-button";
 export const dynamic = "force-dynamic";
 
 export default async function AdminBlogPage() {
-  const posts = await prisma.blogPost.findMany({
-    include: { category: { select: { name: true } } },
-    orderBy: { createdAt: "desc" },
-  });
+  let posts: any[] = [];
+  try {
+    posts = await prisma.blogPost.findMany({
+      include: { category: { select: { name: true } } },
+      orderBy: { createdAt: "desc" },
+    });
+  } catch (e) {
+    console.error("Failed to fetch blog posts:", e);
+  }
 
   return (
     <div className="space-y-6">

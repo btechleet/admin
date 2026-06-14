@@ -9,38 +9,53 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Admin Dashboard | BTech LEET" };
 
 async function getStats() {
-  const [
-    totalUsers,
-    totalExams,
-    totalPapers,
-    totalColleges,
-    totalPosts,
-    totalSubscribers,
-    totalTests,
-    recentNotifications,
-    recentPosts,
-  ] = await Promise.all([
-    prisma.user.count(),
-    prisma.exam.count({ where: { active: true } }),
-    prisma.paper.count({ where: { active: true } }),
-    prisma.college.count({ where: { active: true } }),
-    prisma.blogPost.count({ where: { status: "PUBLISHED" } }),
-    prisma.emailSubscription.count({ where: { active: true } }),
-    prisma.mockTest.count({ where: { status: "PUBLISHED" } }),
-    prisma.notification.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 5,
-      include: { exam: { select: { name: true } } },
-    }),
-    prisma.blogPost.findMany({
-      where: { status: "PUBLISHED" },
-      orderBy: { views: "desc" },
-      take: 5,
-      select: { id: true, title: true, slug: true, views: true, createdAt: true },
-    }),
-  ]);
+  try {
+    const [
+      totalUsers,
+      totalExams,
+      totalPapers,
+      totalColleges,
+      totalPosts,
+      totalSubscribers,
+      totalTests,
+      recentNotifications,
+      recentPosts,
+    ] = await Promise.all([
+      prisma.user.count(),
+      prisma.exam.count({ where: { active: true } }),
+      prisma.paper.count({ where: { active: true } }),
+      prisma.college.count({ where: { active: true } }),
+      prisma.blogPost.count({ where: { status: "PUBLISHED" } }),
+      prisma.emailSubscription.count({ where: { active: true } }),
+      prisma.mockTest.count({ where: { status: "PUBLISHED" } }),
+      prisma.notification.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 5,
+        include: { exam: { select: { name: true } } },
+      }),
+      prisma.blogPost.findMany({
+        where: { status: "PUBLISHED" },
+        orderBy: { views: "desc" },
+        take: 5,
+        select: { id: true, title: true, slug: true, views: true, createdAt: true },
+      }),
+    ]);
 
-  return { totalUsers, totalExams, totalPapers, totalColleges, totalPosts, totalSubscribers, totalTests, recentNotifications, recentPosts };
+    return { totalUsers, totalExams, totalPapers, totalColleges, totalPosts, totalSubscribers, totalTests, recentNotifications, recentPosts };
+  } catch (err) {
+    console.error("Failed to load admin stats:", err);
+    return {
+      totalUsers: 0,
+      totalExams: 0,
+      totalPapers: 0,
+      totalColleges: 0,
+      totalPosts: 0,
+      totalSubscribers: 0,
+      totalTests: 0,
+      recentNotifications: [],
+      recentPosts: [],
+    };
+  }
 }
 
 export default async function AdminDashboard() {
