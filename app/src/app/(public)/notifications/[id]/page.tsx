@@ -12,9 +12,14 @@ type Params = Promise<{ id: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id } = await params;
-  const n = await prisma.notification.findUnique({ where: { id } });
-  if (!n) return { title: "Notification Not Found" };
-  return { title: n.title, description: n.content.slice(0, 160) };
+  try {
+    const n = await prisma.notification.findUnique({ where: { id } });
+    if (!n) return { title: "Notification Not Found" };
+    return { title: n.title, description: n.content.slice(0, 160) };
+  } catch (err) {
+    console.error("Failed to load metadata for notification:", err);
+    return { title: "Notification Details" };
+  }
 }
 
 const priorityVariant: Record<string, "urgent" | "high" | "medium" | "low"> = {
@@ -23,10 +28,15 @@ const priorityVariant: Record<string, "urgent" | "high" | "medium" | "low"> = {
 
 export default async function NotificationDetailPage({ params }: { params: Params }) {
   const { id } = await params;
-  const notification = await prisma.notification.findUnique({
-    where: { id, published: true },
-    include: { exam: { select: { name: true, slug: true } } },
-  });
+  let notification = null;
+  try {
+    notification = await prisma.notification.findUnique({
+      where: { id, published: true },
+      include: { exam: { select: { name: true, slug: true } } },
+    });
+  } catch (err) {
+    console.error("Failed to fetch notification details:", err);
+  }
 
   if (!notification) notFound();
 

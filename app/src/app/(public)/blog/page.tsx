@@ -17,14 +17,19 @@ async function getPosts(params: Record<string, string>) {
   if (params.categoryId) where.categoryId = params.categoryId;
   if (params.q) where.title = { contains: params.q, mode: "insensitive" };
 
-  return Promise.all([
-    prisma.blogPost.findMany({
-      where,
-      include: { category: { select: { name: true, slug: true } } },
-      orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
-    }),
-    prisma.blogCategory.findMany({ orderBy: { name: "asc" } }),
-  ]);
+  try {
+    return await Promise.all([
+      prisma.blogPost.findMany({
+        where,
+        include: { category: { select: { name: true, slug: true } } },
+        orderBy: [{ featured: "desc" }, { publishedAt: "desc" }],
+      }),
+      prisma.blogCategory.findMany({ orderBy: { name: "asc" } }),
+    ]);
+  } catch (err) {
+    console.error("Failed to load blog posts:", err);
+    return [[], []];
+  }
 }
 
 export default async function BlogPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {

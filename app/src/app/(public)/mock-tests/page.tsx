@@ -16,14 +16,22 @@ export default async function MockTestsPage({ searchParams }: { searchParams: Pr
   const where: Record<string, unknown> = { status: "PUBLISHED" };
   if (params.examId) where.examId = params.examId;
 
-  const [tests, exams] = await Promise.all([
-    prisma.mockTest.findMany({
-      where,
-      include: { _count: { select: { questions: true, attempts: true } } },
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.exam.findMany({ where: { active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
-  ]);
+  let tests: any[] = [];
+  let exams: any[] = [];
+  try {
+    const res = await Promise.all([
+      prisma.mockTest.findMany({
+        where,
+        include: { _count: { select: { questions: true, attempts: true } } },
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.exam.findMany({ where: { active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    ]);
+    tests = res[0];
+    exams = res[1];
+  } catch (err) {
+    console.error("Failed to load mock tests:", err);
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">

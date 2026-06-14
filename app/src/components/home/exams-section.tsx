@@ -4,7 +4,7 @@ import { ArrowRight, MapPin, Globe } from "lucide-react";
 
 async function getExams() {
   try {
-    return prisma.exam.findMany({
+    return await prisma.exam.findMany({
       where: { active: true, featured: true },
       include: { state: { select: { name: true } } },
       orderBy: { name: "asc" },

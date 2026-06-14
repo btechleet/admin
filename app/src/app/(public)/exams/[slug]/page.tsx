@@ -11,38 +11,48 @@ type Params = Promise<{ slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
-  const exam = await prisma.exam.findFirst({
-    where: { OR: [{ slug }, { id: slug }], active: true },
-    include: { state: { select: { name: true } } },
-  });
+  try {
+    const exam = await prisma.exam.findFirst({
+      where: { OR: [{ slug }, { id: slug }], active: true },
+      include: { state: { select: { name: true } } },
+    });
 
-  if (!exam) return { title: "Exam Not Found" };
+    if (!exam) return { title: "Exam Not Found" };
 
-  return {
-    title: `${exam.name} – ${exam.fullName}`,
-    description: `Complete details about ${exam.fullName} including eligibility, syllabus, important dates, application fee, and previous year papers.`,
-    openGraph: {
-      title: exam.name,
-      description: exam.fullName,
-    },
-  };
+    return {
+      title: `${exam.name} – ${exam.fullName}`,
+      description: `Complete details about ${exam.fullName} including eligibility, syllabus, important dates, application fee, and previous year papers.`,
+      openGraph: {
+        title: exam.name,
+        description: exam.fullName,
+      },
+    };
+  } catch (err) {
+    console.error("Failed to load metadata for exam:", err);
+    return { title: "Exam Details" };
+  }
 }
 
 export default async function ExamDetailPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const exam = await prisma.exam.findFirst({
-    where: { OR: [{ slug }, { id: slug }], active: true },
-    include: {
-      state: true,
-      papers: { where: { active: true }, orderBy: [{ year: "desc" }, { createdAt: "desc" }], take: 10 },
-      notifications: {
-        where: { published: true },
-        orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
-        take: 5,
+  let exam = null;
+  try {
+    exam = await prisma.exam.findFirst({
+      where: { OR: [{ slug }, { id: slug }], active: true },
+      include: {
+        state: true,
+        papers: { where: { active: true }, orderBy: [{ year: "desc" }, { createdAt: "desc" }], take: 10 },
+        notifications: {
+          where: { published: true },
+          orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
+          take: 5,
+        },
+        counselling: { where: { active: true } },
       },
-      counselling: { where: { active: true } },
-    },
-  });
+    });
+  } catch (err) {
+    console.error("Failed to fetch exam details:", err);
+  }
 
   if (!exam) notFound();
 

@@ -12,26 +12,40 @@ type Params = Promise<{ slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await prisma.blogPost.findFirst({ where: { OR: [{ slug }, { id: slug }], status: "PUBLISHED" } });
-  if (!post) return { title: "Post Not Found" };
-  return {
-    title: post.metaTitle || post.title,
-    description: post.metaDesc || post.excerpt || undefined,
-    openGraph: { title: post.title, description: post.excerpt || undefined, images: post.coverImage ? [post.coverImage] : [] },
-  };
+  try {
+    const post = await prisma.blogPost.findFirst({ where: { OR: [{ slug }, { id: slug }], status: "PUBLISHED" } });
+    if (!post) return { title: "Post Not Found" };
+    return {
+      title: post.metaTitle || post.title,
+      description: post.metaDesc || post.excerpt || undefined,
+      openGraph: { title: post.title, description: post.excerpt || undefined, images: post.coverImage ? [post.coverImage] : [] },
+    };
+  } catch (err) {
+    console.error("Failed to load metadata for blog post:", err);
+    return { title: "Blog Post" };
+  }
 }
 
 export default async function BlogPostPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const post = await prisma.blogPost.findFirst({
-    where: { OR: [{ slug }, { id: slug }], status: "PUBLISHED" },
-    include: { category: true },
-  });
+  let post = null;
+  try {
+    post = await prisma.blogPost.findFirst({
+      where: { OR: [{ slug }, { id: slug }], status: "PUBLISHED" },
+      include: { category: true },
+    });
+  } catch (err) {
+    console.error("Failed to fetch blog post details:", err);
+  }
 
   if (!post) notFound();
 
   // Increment views
-  await prisma.blogPost.update({ where: { id: post.id }, data: { views: { increment: 1 } } });
+  try {
+    await prisma.blogPost.update({ where: { id: post.id }, data: { views: { increment: 1 } } });
+  } catch (err) {
+    console.error("Failed to increment blog post views:", err);
+  }
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">

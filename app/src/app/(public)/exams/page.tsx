@@ -17,14 +17,19 @@ async function getExams(searchParams: Record<string, string>) {
   if (searchParams.stateId) where.stateId = searchParams.stateId;
   if (searchParams.q) where.name = { contains: searchParams.q, mode: "insensitive" };
 
-  return Promise.all([
-    prisma.exam.findMany({
-      where,
-      include: { state: { select: { name: true, code: true } } },
-      orderBy: [{ featured: "desc" }, { name: "asc" }],
-    }),
-    prisma.state.findMany({ orderBy: { name: "asc" } }),
-  ]);
+  try {
+    return await Promise.all([
+      prisma.exam.findMany({
+        where,
+        include: { state: { select: { name: true, code: true } } },
+        orderBy: [{ featured: "desc" }, { name: "asc" }],
+      }),
+      prisma.state.findMany({ orderBy: { name: "asc" } }),
+    ]);
+  } catch (err) {
+    console.error("Failed to load exams:", err);
+    return [[], []];
+  }
 }
 
 export default async function ExamsPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {

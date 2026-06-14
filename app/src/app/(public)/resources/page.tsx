@@ -5,11 +5,16 @@ import Link from "next/link";
 export const dynamic = "force-dynamic";
 
 export default async function ResourcesPage() {
-  const resources = await prisma.resource.findMany({
-    where: { active: true },
-    include: { branch: { select: { name: true, code: true } } },
-    orderBy: { createdAt: "desc" },
-  });
+  let resources: any[] = [];
+  try {
+    resources = await prisma.resource.findMany({
+      where: { active: true },
+      include: { branch: { select: { name: true, code: true } } },
+      orderBy: { createdAt: "desc" },
+    });
+  } catch (err) {
+    console.error("Failed to fetch resources:", err);
+  }
 
   return (
     <main className="py-12 md:py-20">

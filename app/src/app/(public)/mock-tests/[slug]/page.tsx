@@ -9,22 +9,32 @@ type Params = Promise<{ slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
-  const test = await prisma.mockTest.findFirst({ where: { OR: [{ slug }, { id: slug }] } });
-  if (!test) return { title: "Test Not Found" };
-  return { title: `${test.title} – Mock Test`, description: test.description || undefined };
+  try {
+    const test = await prisma.mockTest.findFirst({ where: { OR: [{ slug }, { id: slug }] } });
+    if (!test) return { title: "Test Not Found" };
+    return { title: `${test.title} – Mock Test`, description: test.description || undefined };
+  } catch (err) {
+    console.error("Failed to load metadata for mock test:", err);
+    return { title: "Mock Test" };
+  }
 }
 
 export default async function MockTestPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const test = await prisma.mockTest.findFirst({
-    where: { OR: [{ slug }, { id: slug }], status: "PUBLISHED" },
-    include: {
-      questions: {
-        orderBy: { order: "asc" },
-        select: { id: true, text: true, type: true, options: true, marks: true, order: true },
+  let test = null;
+  try {
+    test = await prisma.mockTest.findFirst({
+      where: { OR: [{ slug }, { id: slug }], status: "PUBLISHED" },
+      include: {
+        questions: {
+          orderBy: { order: "asc" },
+          select: { id: true, text: true, type: true, options: true, marks: true, order: true },
+        },
       },
-    },
-  });
+    });
+  } catch (err) {
+    console.error("Failed to fetch mock test details:", err);
+  }
 
   if (!test) notFound();
 

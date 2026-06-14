@@ -19,14 +19,19 @@ async function getPapers(params: Record<string, string>) {
   if (params.year) where.year = parseInt(params.year);
   if (params.q) where.title = { contains: params.q, mode: "insensitive" };
 
-  return Promise.all([
-    prisma.paper.findMany({
-      where,
-      include: { exam: { select: { name: true, slug: true } } },
-      orderBy: [{ year: "desc" }, { createdAt: "desc" }],
-    }),
-    prisma.exam.findMany({ where: { active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
-  ]);
+  try {
+    return await Promise.all([
+      prisma.paper.findMany({
+        where,
+        include: { exam: { select: { name: true, slug: true } } },
+        orderBy: [{ year: "desc" }, { createdAt: "desc" }],
+      }),
+      prisma.exam.findMany({ where: { active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    ]);
+  } catch (err) {
+    console.error("Failed to load papers:", err);
+    return [[], []];
+  }
 }
 
 export default async function PapersPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {

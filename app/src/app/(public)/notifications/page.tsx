@@ -24,14 +24,19 @@ async function getNotifications(params: Record<string, string>) {
   if (params.examId) where.examId = params.examId;
   if (params.priority) where.priority = params.priority;
 
-  return Promise.all([
-    prisma.notification.findMany({
-      where,
-      include: { exam: { select: { name: true, slug: true } } },
-      orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
-    }),
-    prisma.exam.findMany({ where: { active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
-  ]);
+  try {
+    return await Promise.all([
+      prisma.notification.findMany({
+        where,
+        include: { exam: { select: { name: true, slug: true } } },
+        orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
+      }),
+      prisma.exam.findMany({ where: { active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    ]);
+  } catch (err) {
+    console.error("Failed to load notifications:", err);
+    return [[], []];
+  }
 }
 
 export default async function NotificationsPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {

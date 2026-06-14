@@ -16,17 +16,22 @@ async function getColleges(params: Record<string, string>) {
   if (params.stateId) where.stateId = params.stateId;
   if (params.q) where.name = { contains: params.q, mode: "insensitive" };
 
-  return Promise.all([
-    prisma.college.findMany({
-      where,
-      include: {
-        state: { select: { name: true } },
-        branches: { include: { branch: { select: { name: true, code: true } } } },
-      },
-      orderBy: [{ featured: "desc" }, { ranking: "asc" }, { name: "asc" }],
-    }),
-    prisma.state.findMany({ orderBy: { name: "asc" } }),
-  ]);
+  try {
+    return await Promise.all([
+      prisma.college.findMany({
+        where,
+        include: {
+          state: { select: { name: true } },
+          branches: { include: { branch: { select: { name: true, code: true } } } },
+        },
+        orderBy: [{ featured: "desc" }, { ranking: "asc" }, { name: "asc" }],
+      }),
+      prisma.state.findMany({ orderBy: { name: "asc" } }),
+    ]);
+  } catch (err) {
+    console.error("Failed to load colleges:", err);
+    return [[], []];
+  }
 }
 
 export default async function CollegesPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {

@@ -5,7 +5,7 @@ import { formatDate } from "@/lib/utils";
 
 async function getNotifications() {
   try {
-    return prisma.notification.findMany({
+    return await prisma.notification.findMany({
       where: {
         published: true,
         OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
